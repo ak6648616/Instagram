@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dhankhar CSC Centre - Reel Poster Maker</title>
+  <!-- Download as PNG ke liye html2canvas library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background-color: #f0f2f5;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    /* Left Side: Form Panel */
+    .editor-panel {
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .editor-panel h2 {
+      margin-top: 0;
+      font-size: 20px;
+      color: #1a237e;
+      border-bottom: 2px solid #e0e0e0;
+      padding-bottom: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #333;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 14px;
+      background-color: #fff;
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 55px;
+    }
+
+    .inline-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .inline-row input {
+      flex: 1;
+    }
+
+    .inline-row select {
+      flex: 1;
+    }
+
+    .btn-download {
+      width: 100%;
+      padding: 12px;
+      background-color: #e91e63;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: background 0.2s;
+    }
+
+    .btn-download:hover {
+      background-color: #c2185b;
+    }
+
+    /* Right Side: Instagram Reel Preview (9:16 Ratio) */
+    .preview-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    #reel-canvas {
+      width: 360px;
+      height: 640px;
+      background: linear-gradient(135deg, #0d1b2a 0%, #1b263b 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    }
+
+    /* Main White Card inside Reel */
+    .poster-card {
+      width: 100%;
+      background: #ffffff;
+      border-radius: 16px;
+      border: 3px solid #2c3e50;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.3);
+    }
+
+    /* Top Header Bar */
+    .poster-header {
+      background: linear-gradient(180deg, #e3f2fd 0%, #ffffff 100%);
+      padding: 10px 10px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #e0e0e0;
+      gap: 6px;
+    }
+
+    .brand-tag {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #0d47a1;
+      background: #fff;
+      padding: 3px 6px;
+      border-radius: 4px;
+      border: 1px solid #90caf9;
+      text-align: center;
+    }
+
+    .org-logo-box {
+      max-height: 44px;
+      max-width: 110px;
+      object-fit: contain;
+    }
+
+    /* Title & Highlight Banner */
+    .poster-body {
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .main-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: #000000;
+      margin: 2px 0 6px;
+      line-height: 1.2;
+    }
+
+    .subtitle-bar {
+      background-color: #0a1f44;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 8px;
+      border-radius: 4px;
+      margin-bottom: 10px;
+      line-height: 1.3;
+    }
+
+    /* Post & Qualification Lines */
+    .key-info {
+      text-align: left;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .key-info p {
+      margin: 4px 0;
+      color: #111;
+      font-weight: 600;
+    }
+
+    .key-info span.label {
+      color: #b71c1c;
+      font-weight: 800;
+    }
+
+    /* 2-Column Grey Grid */
+    .grid-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background-color: #e4e6e9;
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .grid-cell {
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .grid-cell:first-child {
+      border-right: 2px solid #ffffff;
+    }
+
+    .grid-cell .cell-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #000;
+      margin-bottom: 2px;
+    }
+
+    .grid-cell .cell-title.blue {
+      color: #0277bd;
+    }
+
+    .grid-cell .cell-title.purple {
+      color: #6a1b9a;
+    }
+
+    .grid-cell .cell-title.green {
+      color: #1b5e20;
+    }
+
+    .grid-cell .cell-value {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #111;
+      white-space: pre-line;
+      text-align: center;
+    }
+
+    .grid-cell .cell-value.left {
+      text-align: left;
+      color: #b71c1c;
+      font-size: 11.5px;
+      padding-left: 4px;
+    }
+
+    /* Selection Process */
+    .section-heading {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0277bd;
+      margin: 4px 0 2px;
+    }
+
+    .selection-list {
+      text-align: left;
+      margin: 0 0 8px 18px;
+      padding: 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: #b71c1c;
+    }
+
+    /* Footer CTA */
+    .cta-footer {
+      font-size: 18px;
+      font-weight: 900;
+      color: #000;
+      padding: 4px 0 2px;
+    }
+
+    .cta-footer span {
+      color: #d50000;
+    }
+
+    .bottom-strip {
+      width: 100%;
+      text-align: center;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-top: 10px;
+      letter-spacing: 0.3px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Form Editor Panel -->
+  <div class="editor-panel">
+    <h2>Form Details Bharein</h2>
+
+    <div class="form-group">
+      <label>Top Corner Brand Name</label>
+      <input type="text" id="in-brand" value="Dhankhar CSC Centre" oninput="updatePoster()">
+    </div>
+
+    <div class="form-group">
+      <label>Organization Logo Upload (Optional)</label>
+      <input type="file" id="in-logo" accept="image/*" onchange="uploadLogo(event)">
+    </div>
+
+    <div class="form-group">
+      <label>Main Heading (English)</label>
+      <input type="text" id="in-title" value="LIC HFL Junior Recruitment" oninput="updatePoster()">
+    </div>
+
+    <div class="form-group">
+      <label>Subtitle Banner (Hindi/English)</label>
+      <textarea id="in-subtitle" oninput="updatePoster()">LIC हाउसिंग फाइनेंस लिमिटेड में जूनियर असिस्टेंट के पदों पर निकली नौकरियां</textarea>
+    </div>
+
+    <div class="form-group">
+      <label>Post Name</label>
+      <input type="text" id="in-post" value="Assistant" oninput="updatePoster()">
+    </div>
+
+    <div class="form-group">
+      <label>Qualification</label>
+      <input type="text" id="in-qual" value="UG/PG Pass" oninput="updatePoster()">
+    </div>
+
+    <div class="form-group">
+      <label>Experience / Fresher</label>
+      <select id="in-exp-type" onchange="toggleExpInput(); updatePoster();">
+        <option value="Fresher">Fresher</option>
+        <option value="Experience">Experience</option>
+      </select>
+      <div class="inline-row" id="exp-detail-box" style="display: none;">
+        <input type="number" id="in-exp-amount" value="1" min="0" step="0.5" placeholder="Amount" oninput="updatePoster()">
+        <select id="in-exp-unit" onchange="updatePoster()">
+          <option value="Years">Years</option>
+          <option value="Months">Months</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Apply Mode (Online / Offline)</label>
+      <select id="in-mode" onchange="updatePoster()">
+        <option value="Online">Online</option>
+        <option value="Offline">Offline</option>
+        <option value="Online & Offline">Online & Offline</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Salary</label>
+      <input type="text" id="in-salary" value="Rs. 41,963/-" oninput="updatePoster()">
+    </div>
+
+    <div class="form-group">
+      <label>Age Limit</label>
+      <input type="text" id="in-age" value="21-30 years" oninput="updatePoster()">
+    </div>
+
+    <div class="form-group">
+      <label>Selection Process (har point nayi line mein likhein)</label>
+      <textarea id="in-selection" oninput="updatePoster()">Written Exam</textarea>
+    </div>
+
+    <div class="form-group">
+      <label>Application Fee (har line alag)</label>
+      <textarea id="in-fee" oninput="updatePoster()">• UR/OBC: Rs. 00/-
+• SC/ST: Rs. 00/-</textarea>
+    </div>
+
+    <div class="form-group">
+      <label>Last Date</label>
+      <input type="text" id="in-date" value="10 January 2027" oninput="updatePoster()">
+    </div>
+
+    <div class="form-group">
+      <label>Comment Word / CTA</label>
+      <input type="text" id="in-cta" value="Link" oninput="updatePoster()">
+    </div>
+
+    <div class="form-group">
+      <label>Reel Bottom Text</label>
+      <input type="text" id="in-bottom" value="Dhankhar CSC Centre - Follow karein nayi updates ke liye" oninput="updatePoster()">
+    </div>
+
+    <button class="btn-download" onclick="downloadReel()">Download Reel Image (PNG)</button>
+  </div>
+
+  <!-- Live Instagram Reel Preview (9:16) -->
+  <div class="preview-wrapper">
+    <div id="reel-canvas">
+      <div class="poster-card">
+        <div class="poster-header">
+          <div class="brand-tag" id="out-brand-1">Dhankhar CSC Centre</div>
+          <img id="out-logo" class="org-logo-box" src="" alt="" style="display:none;">
+          <div class="brand-tag" id="out-brand-2">Dhankhar CSC Centre</div>
+        </div>
+
+        <div class="poster-body">
+          <div class="main-title" id="out-title">LIC HFL Junior Recruitment</div>
+          <div class="subtitle-bar" id="out-subtitle">LIC हाउसिंग फाइनेंस लिमिटेड में जूनियर असिस्टेंट के पदों पर निकली नौकरियां</div>
+
+          <div class="key-info">
+            <p><span class="label">Post Name:</span> <span id="out-post">Assistant</span></p>
+            <p><span class="label">Qualification:</span> <span id="out-qual">UG/PG Pass</span></p>
+          </div>
+
+          <!-- Salary & Age Limit Grid -->
+          <div class="grid-box">
+            <div class="grid-cell">
+              <div class="cell-title">Salary</div>
+              <div class="cell-value" id="out-salary">Rs. 41,963/-</div>
+            </div>
+            <div class="grid-cell">
+              <div class="cell-title">Age Limit</div>
+              <div class="cell-value" id="out-age">21-30 years</div>
+            </div>
+          </div>
+
+          <!-- Experience & Apply Mode Grid -->
+          <div class="grid-box">
+            <div class="grid-cell">
+              <div class="cell-title green">Experience</div>
+              <div class="cell-value" id="out-exp">Fresher</div>
+            </div>
+            <div class="grid-cell">
+              <div class="cell-title green">Apply Mode</div>
+              <div class="cell-value" id="out-mode">Online</div>
+            </div>
+          </div>
+
+          <div class="section-heading">Selection Process</div>
+          <ul class="selection-list" id="out-selection">
+            <li>Written Exam</li>
+          </ul>
+
+          <!-- Fee & Last Date Grid -->
+          <div class="grid-box">
+            <div class="grid-cell">
+              <div class="cell-title blue">Application Fee</div>
+              <div class="cell-value left" id="out-fee">• UR/OBC: Rs. 00/-&#10;• SC/ST: Rs. 00/-</div>
+            </div>
+            <div class="grid-cell">
+              <div class="cell-title purple">Last Date</div>
+              <div class="cell-value" id="out-date">10 January 2027</div>
+            </div>
+          </div>
+
+          <div class="cta-footer">Comment: <span id="out-cta">“Link”</span></div>
+        </div>
+      </div>
+
+      <div class="bottom-strip" id="out-bottom">Dhankhar CSC Centre - Follow karein nayi updates ke liye</div>
+    </div>
+  </div>
+
+  <script>
+    function toggleExpInput() {
+      const expType = document.getElementById('in-exp-type').value;
+      const detailBox = document.getElementById('exp-detail-box');
+      detailBox.style.display = (expType === 'Experience') ? 'flex' : 'none';
+    }
+
+    function updatePoster() {
+      const brand = document.getElementById('in-brand').value;
+      document.getElementById('out-brand-1').innerText = brand;
+      document.getElementById('out-brand-2').innerText = brand;
+
+      document.getElementById('out-title').innerText = document.getElementById('in-title').value;
+      document.getElementById('out-subtitle').innerText = document.getElementById('in-subtitle').value;
+      document.getElementById('out-post').innerText = document.getElementById('in-post').value;
+      document.getElementById('out-qual').innerText = document.getElementById('in-qual').value;
+      document.getElementById('out-salary').innerText = document.getElementById('in-salary').value;
+      document.getElementById('out-age').innerText = document.getElementById('in-age').value;
+      document.getElementById('out-mode').innerText = document.getElementById('in-mode').value;
+      document.getElementById('out-fee').innerText = document.getElementById('in-fee').value;
+      document.getElementById('out-date').innerText = document.getElementById('in-date').value;
+      document.getElementById('out-cta').innerText = `“${document.getElementById('in-cta').value}”`;
+      document.getElementById('out-bottom').innerText = document.getElementById('in-bottom').value;
+
+      // Experience / Fresher logic
+      const expType = document.getElementById('in-exp-type').value;
+      if (expType === 'Fresher') {
+        document.getElementById('out-exp').innerText = 'Fresher';
+      } else {
+        const amount = document.getElementById('in-exp-amount').value || '0';
+        const unit = document.getElementById('in-exp-unit').value;
+        document.getElementById('out-exp').innerText = `${amount} ${unit}`;
+      }
+
+      // Selection process bullets
+      const selLines = document.getElementById('in-selection').value.split('\n').filter(l => l.trim() !== '');
+      const ul = document.getElementById('out-selection');
+      ul.innerHTML = '';
+      selLines.forEach(line => {
+        const li = document.createElement('li');
+        li.innerText = line;
+        ul.appendChild(li);
+      });
+    }
+
+    function uploadLogo(event) {
+      const file = event.target.files[0];
+      const img = document.getElementById('out-logo');
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          img.src = e.target.result;
+          img.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+      } else {
+        img.style.display = 'none';
+      }
+    }
+
+    function downloadReel() {
+      const element = document.getElementById('reel-canvas');
+      html2canvas(element, { scale: 3, useCORS: true }).then(canvas => {
+        const link = document.createElement('a');
+        link.download = 'dhankhar-csc-reel-poster.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      });
+    }
+  </script>
+</body>
+</html>
